@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梨想號 - 讓理想在日常中發芽</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* 1. 全局基礎樣式 */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Noto Serif TC", "Microsoft JhengHei", serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: #fcfaf7; color: #4a3728; overflow-x: hidden; }
+
+        /* 2. 頂部導覽列 */
+        header {
+            background-color: #fff; height: 60px; display: flex;
+            align-items: center; justify-content: space-between;
+            padding: 0 20px; border-bottom: 2px solid #b54434;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-size: 24px; font-weight: bold; color: #b54434; letter-spacing: 2px; }
+        .menu-btn { background-color: #b54434; color: white; padding: 6px 15px; cursor: pointer; border-radius: 4px; transition: 0.3s; text-decoration: none; }
+        .menu-btn:hover { background-color: #8e3529; }
+
+        /* 3. 首頁視覺輪播區 (彈性高度) */
+        .hero-slider {
+            width: 100%; height: 400px; background-color: #e8e2d8;
+            background-size: cover; background-position: center;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+            transition: background-image 0.8s ease-in-out;
+        }
+        .slider-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 50px; height: 50px; background: rgba(0,0,0,0.2);
+            color: white; text-align: center; line-height: 50px;
+            font-size: 24px; cursor: pointer; z-index: 10; border-radius: 50%;
+        }
+        .slider-arrow:hover { background: rgba(181, 68, 52, 0.8); }
+        .prev { left: 20px; } .next { right: 20px; }
+        .slider-content h1 { font-size: 3rem; letter-spacing: 10px; color: #4a3728; text-shadow: 0 2px 4px rgba(255,255,255,0.5); }
+
+        /* 4. 品牌特色區 (寬螢幕優化) */
+        .features-section {
+            background-color: #fff; padding: 80px 5%;
+            display: flex; justify-content: space-around; gap: 40px; flex-wrap: wrap;
+            border-bottom: 1px solid #eee;
+        }
+        .feature-item { text-align: center; max-width: 350px; flex: 1; min-width: 250px; }
+        .feature-icon { font-size: 50px; margin-bottom: 20px; display: block; }
+        .feature-item h4 { font-size: 22px; margin-bottom: 15px; color: #b54434; letter-spacing: 2px; }
+        .feature-item p { font-size: 16px; color: #666; line-height: 1.8; }
+
+        /* 5. 彈性網格容器 (解決拉寬不變寬的問題) */
+        .grid-container { 
+            width: 95%;           /* 寬度隨螢幕縮放 */
+            max-width: 1600px;    /* 設定最大上限避免太散 */
+            margin: 0 auto; 
+            padding: 80px 0; 
+        }
+        
+        /* 統一網格系統 */
+        .image-grid, .drink-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 30px; 
+            width: 100%;
+        }
+
+        .info-card, .drink-card {
+            background: #fff; padding: 20px; text-align: center;
+            border: 1px solid #f0f0f0; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s;
+        }
+        .info-card:hover { transform: translateY(-8px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+
+        /* 圖片框框優化 */
+        .img-box, .drink-photo {
+            width: 100%; 
+            aspect-ratio: 16 / 9; /* 電腦版改用橫式比例更美觀 */
+            overflow: hidden;
+            background-color: #f0f0f0; margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .activity-img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; }
+        .info-card:hover .activity-img { transform: scale(1.1); }
+
+        /* 6. 生活展示牆 (全寬適應) */
+        .gallery-section { padding: 80px 5%; background-color: #fcfaf7; }
+        .gallery-grid {
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+            gap: 15px;
+            width: 100%;
+        }
+        .gallery-item { aspect-ratio: 1/1; overflow: hidden; background: #eee; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.6s; filter: brightness(0.95); }
+        .gallery-item:hover img { transform: scale(1.1); filter: brightness(1.1); }
+
+        /* 7. 品牌收尾動畫樣式 */
+        .brand-ending {
+            padding: 150px 20px; background-color: #fff; text-align: center;
+        }
+        .brand-ending h2 {
+            font-size: 4.5rem; color: #b54434; letter-spacing: 25px;
+            margin-bottom: 20px; opacity: 0; transform: translateY(50px);
+            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-right: -25px;
+        }
+        .brand-ending p {
+            font-size: 1.4rem; color: #b1a27b; letter-spacing: 8px;
+            opacity: 0; transform: translateY(30px);
+            transition: all 1.5s ease-out 0.5s;
+        }
+        .brand-ending.show h2, .brand-ending.show p { opacity: 1; transform: translateY(0); }
+
+        /* 8. 頁尾與手機導覽 */
+        .footer-info { 
+            padding: 80px 5% 120px; 
+            width: 95%; max-width: 1600px; 
+            margin: 0 auto; display: flex; flex-wrap: wrap; gap: 60px; 
+            border-top: 1px solid #eee; 
+        }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; height: 60px; background-color: #b1a27b; display: flex; z-index: 90; }
+        .bottom-nav a { flex: 1; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; border-right: 1px solid rgba(255,255,255,0.2); }
+
+        /* 響應式：電腦版 */
+        @media (min-width: 1024px) {
+            header { height: 80px; }
+            .hero-slider { height: 600px; }
+            .gallery-grid { grid-template-columns: repeat(6, 1fr); }
+            .bottom-nav { display: none; }
+        }
+        
+        /* 選單蓋板相關樣式 */
+        #menu-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: white; z-index: 2000; overflow-y: auto; padding: 40px 20px; }
+        .close-menu { position: fixed; top: 20px; right: 20px; width: 40px; height: 40px; background-color: #b54434; color: white; font-size: 30px; text-align: center; line-height: 40px; border-radius: 50%; cursor: pointer; z-index: 2100; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="javascript:void(0)" class="menu-btn" id="btn-open-menu">MENU</a>
+        <div class="logo">梨想號</div>
+    </header>
+
+    <div class="hero-slider">
+        <div class="slider-arrow prev" id="prev-slide">❮</div>
+        <div class="slider-arrow next" id="next-slide">❯</div>
+        <div class="slider-content"><h1>梨想日常</h1><p>DAILY PEAR MOMENT</p></div>
+    </div>
+
+    <section class="features-section">
+        <div class="feature-item"><span class="feature-icon">🍵</span><h4>嚴選茶葉</h4><p>來自台灣在地茶農，每日現泡，保留最純粹的茶韻清香。</p></div>
+        <div class="feature-item"><span class="feature-icon">🍐</span><h4>梨香風味</h4><p>獨家梨汁調和技術，為每一杯茶飲注入靈魂與自然甘甜。</p></div>
+        <div class="feature-item"><span class="feature-icon">✨</span><h4>梨想堅持</h4><p>不添加人工香料，堅持健康與美味並重，實踐理想日常。</p></div>
+    </section>
+
+    <section class="grid-container">
+        <h2 style="text-align: center; margin-bottom: 50px; letter-spacing: 5px;">最新活動內容</h2>
+        <div class="image-grid">
+            <div class="info-card"><div class="img-box"><img src="images/004.jpg" class="activity-img"></div><h3>季節限定</h3><p>限量供應中</p></div>
+            <div class="info-card"><div class="img-box"><img src="images/005.png" class="activity-img"></div><h3>門市優惠</h3><p>買五送一</p></div>
+            <div class="info-card"><div class="img-box"><img src="images/006.jpg" class="activity-img"></div><h3>品牌聯名</h3><p>專屬杯身登場</p></div>
+        </div>
+    </section>
+
+    <section class="gallery-section">
+        <h2 style="text-align: center; letter-spacing: 5px; margin-bottom: 40px;">#梨想生活牆</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item"><img src="images/001.png"></div>
+            <div class="gallery-item"><img src="images/002.png"></div>
+            <div class="gallery-item"><img src="images/004.jpg"></div>
+            <div class="gallery-item"><img src="images/005.png"></div>
+            <div class="gallery-item"><img src="images/006.jpg"></div>
+            <div class="gallery-item"><img src="images/003.jpg"></div>
+        </div>
+    </section>
+
+    <section class="brand-ending" id="final-brand">
+        <h2>梨想號</h2>
+        <p>讓理想在日常中發芽</p>
+    </section>
+
+    <footer class="footer-info">
+        <div class="footer-col"><h4>聯絡我們</h4><p>台北市萬華區青年路180號</p><p>02-1234-5678</p></div>
+        <div class="footer-col"><h4>追蹤社群</h4><div class="social-links"><a href="#">FB</a> / <a href="#">IG</a> / <a href="#">LINE</a></div></div>
+    </footer>
+
+    <nav class="bottom-nav">
+        <a href="#">飲品價目</a><a href="#">尋找門市</a><a href="#">加盟專區</a><a href="#" id="go-top">回頂端</a>
+    </nav>
+
+    <div id="menu-page">
+        <div class="close-menu" id="btn-close-menu">×</div>
+        <div style="text-align: center; margin: 40px 0;"><h2>所有飲品 / MENU</h2></div>
+        <div class="drink-grid">
+            <div class="drink-card"><div class="drink-photo">圖片 1</div><div class="drink-name">琥珀烤奶</div><div class="drink-price">$45</div></div>
+            <div class="drink-card"><div class="drink-photo">圖片 2</div><div class="drink-name">梨想茶</div><div class="drink-price">$35</div></div>
+            <div class="drink-card"><div class="drink-photo">圖片 3</div><div class="drink-name">荔枝冰茶</div><div class="drink-price">$50</div></div>
+            <div class="drink-card"><div class="drink-photo">圖片 4</div><div class="drink-name">鮮奶茶</div><div class="drink-price">$55</div></div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // 輪播邏輯
+            const images = ['images/001.png', 'images/002.png', 'images/003.jpg'];
+            let currentIndex = 0;
+            let timer;
+            function showSlide(index) {
+                if (index >= images.length) currentIndex = 0;
+                else if (index < 0) currentIndex = images.length - 1;
+                else currentIndex = index;
+                $('.hero-slider').css('background-image', 'url(' + images[currentIndex] + ')');
+            }
+            function startTimer() { timer = setInterval(() => showSlide(currentIndex + 1), 5000); }
+            function resetTimer() { clearInterval(timer); startTimer(); }
+            showSlide(currentIndex); startTimer();
+            $('#next-slide').click(() => { showSlide(currentIndex + 1); resetTimer(); });
+            $('#prev-slide').click(() => { showSlide(currentIndex - 1); resetTimer(); });
+
+            // 選單邏輯
+            $('#btn-open-menu').click(() => { $('#menu-page').fadeIn(400); $('body').css('overflow', 'hidden'); });
+            $('#btn-close-menu').click(() => { $('#menu-page').fadeOut(300); $('body').css('overflow', 'auto'); });
+
+            // 回頂端
+            $('#go-top').click((e) => { e.preventDefault(); $('html, body').animate({scrollTop: 0}, 600); });
+
+            // 滾動動畫邏輯
+            $(window).scroll(function() {
+                var scrollPos = $(window).scrollTop();
+                var winHeight = $(window).height();
+                var target = $('#final-brand');
+                if (target.length) {
+                    var offset = target.offset().top;
+                    if (scrollPos + winHeight > offset + 100) {
+                        target.addClass('show');
+                    } else if (scrollPos + winHeight < offset) {
+                        target.removeClass('show');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
